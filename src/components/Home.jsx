@@ -8,7 +8,7 @@ const Home = () => {
   // Function to fetch holdings
   const fetchHoldings = () => {
     axios
-      .get("https://https://tradzen-backend.onrender.com/allHoldings", {
+      .get("https://tradzen-backend.onrender.com/allHoldings", {
         withCredentials: true,
       })
       .then((res) => {
