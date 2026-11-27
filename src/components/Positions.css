@@ -53,3 +53,19 @@
   color: crimson;
   font-weight: 500;
 }
+
+@media (max-width: 700px) {
+  .positions-wrapper {
+    padding: 1rem;
+  }
+
+  .positions-table {
+    min-width: 620px;
+  }
+
+  .positions-table th,
+  .positions-table td {
+    padding: 9px 8px;
+    font-size: 0.85rem;
+  }
+}

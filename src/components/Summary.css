@@ -99,3 +99,26 @@
   color: #9ca3af;
   font-size: 0.9rem;
 }
+
+@media (max-width: 600px) {
+  .summary-wrapper {
+    margin: 0.5rem auto;
+    padding: 1rem;
+  }
+
+  .summary-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .summary-section h2 {
+    font-size: 1.2rem;
+  }
+
+  .summary-card {
+    padding: 1rem;
+  }
+
+  .summary-card-top {
+    gap: 1rem;
+  }
+}

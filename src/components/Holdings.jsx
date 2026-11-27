@@ -1,27 +1,24 @@
-import { useContext, useEffect, useState } from "react";
-import axios from "axios";
-import GeneralContext from "./GeneralContext";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Tooltip } from "@mui/material";
 import { VerticalGraph } from "./VeriticalGraph";
-import "./Holdings.css"; // Import the styles
+import { fetchHoldings } from "../features/portfolio/portfolioSlice";
+import { openSellWindow } from "../features/trading/tradingSlice";
+import "./Holdings.css";
 
 const Holdings = () => {
-  const [allHoldings, setAllHoldings] = useState([]);
-  const { openSellWindow, holdingsUpdated } = useContext(GeneralContext);
+  const dispatch = useDispatch();
+  const { holdings: allHoldings, status, errors } = useSelector(
+    (state) => state.portfolio
+  );
   const [showSellButton, setShowSellButton] = useState(null);
 
   useEffect(() => {
-    fetchHoldings();
-  }, [holdingsUpdated]);
-
-  const fetchHoldings = () => {
-    axios
-      .get("https://tradzen-backend.onrender.com/allHoldings", { withCredentials: true })
-      .then((res) => setAllHoldings(res.data.holdings));
-  };
+    dispatch(fetchHoldings());
+  }, [dispatch]);
 
   const handleSellClick = (uid, stock) => {
-    openSellWindow(uid, stock);
+    dispatch(openSellWindow({ uid, stock }));
   };
 
   const totalInvestment = allHoldings.reduce(
@@ -54,10 +51,18 @@ const Holdings = () => {
     <div className="holdings-wrapper">
       <div className="holdings-header">
         <h2>Holdings ({allHoldings.length})</h2>
-        <button className="refresh-btn" onClick={fetchHoldings}>
+        <button
+          className="refresh-btn"
+          onClick={() => dispatch(fetchHoldings())}
+        >
           Refresh
         </button>
       </div>
+
+      {status.holdings === "loading" && <p>Loading holdings...</p>}
+      {status.holdings === "failed" && (
+        <p role="alert">{errors.holdings}</p>
+      )}
 
       <div className="table-container">
         <table className="holdings-table">

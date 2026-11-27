@@ -1,52 +1,35 @@
-  import { BrowserRouter, Route, Routes } from "react-router-dom";
-  import "./index.css";
-  import Home from "./components/Home";
-  import { useEffect } from "react";
-  import axios from "axios";
-  import { useState } from "react";
-  function App() {
-    const [loading, setLoading] = useState(true);
-    // let isExist = false;
-    const [isExist, setIsExist] = useState(false);
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import "./index.css";
+import Home from "./components/Home";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { API_BASE_URL, FRONTEND_URL } from "./api";
+import { verifySession } from "./features/auth/authSlice";
+function App() {
+  const dispatch = useDispatch();
+  const authStatus = useSelector((state) => state.auth.status);
 
-    useEffect(() => {
-      async function verifyUser() {
-        try {
-          console.log("work f")
-          const { data } = await axios.get(
-            "https://tradzen-backend.onrender.com/userVerification",
-            {
-              withCredentials: true, // Send the cookie
-            }
-          );
+  useEffect(() => {
+    dispatch(verifySession());
+  }, [dispatch]);
 
-          if (!data.status) {
-            // Redirect if not authenticated
-            window.location.href = "https://tradzen-frontend-1.onrender.com/login";
-          } else {
-            // console.log("Logged in as:", data.user);
-            setIsExist(true);
-          }
-        } catch (err) {
-          console.error("Verification failed", err.message);
-          window.location.href = "https://tradzen-frontend-1.onrender.com/login";
-        } finally {
-          setLoading(false);
-        }
-      }
+  useEffect(() => {
+    if (authStatus === "failed") {
+      window.location.href = `${FRONTEND_URL}/login`;
+    }
+  }, [authStatus]);
 
-      verifyUser();
-    }, []);
+  if (authStatus !== "succeeded") return <h3>Loading...</h3>;
 
-    if (loading) return <h3>Loading...</h3>;
+  return (
+    <>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/*" element={<Home />} />
+        </Routes>
+      </BrowserRouter>
+    </>
+  );
+}
 
-    return (
-      <>
-        <BrowserRouter>
-          <Routes> {isExist && <Route path="/*" element={<Home />} />}</Routes>
-        </BrowserRouter>
-      </>
-    );
-  }
-
-  export default App;
+export default App;

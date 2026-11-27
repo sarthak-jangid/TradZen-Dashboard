@@ -1,29 +1,19 @@
-import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
-import "./Funds.css"; // We’ll write styles here
+import { API_BASE_URL } from "../api";
+import { fetchFunds } from "../features/portfolio/portfolioSlice";
+import "./Funds.css";
 
 const Funds = ({ userName }) => {
-  const [funds, setFunds] = useState(null);
+  const dispatch = useDispatch();
+  const { funds, status, errors } = useSelector((state) => state.portfolio);
+  const user = useSelector((state) => state.auth.user);
   const [amount, setAmount] = useState("");
 
   useEffect(() => {
-    const fetchFunds = async () => {
-      try {
-        const res = await axios.get(
-          "https://tradzen-backend.onrender.com/api/funds/my-funds",
-          {
-            withCredentials: true, // important for sending cookies
-          }
-        );
-        setFunds(res.data.funds);
-      } catch (err) {
-        console.error("Error fetching funds:", err);
-      }
-    };
-
-    fetchFunds();
-  }, []);
+    dispatch(fetchFunds());
+  }, [dispatch]);
 
   //  Razorpay Payment Handler
   const handleAddFunds = async () => {
@@ -34,14 +24,14 @@ const Funds = ({ userName }) => {
 
     try {
       const { data: keyData } = await axios.get(
-        "https://tradzen-backend.onrender.com/api/payments/get-razorpay-key",
+        `${API_BASE_URL}/api/payments/get-razorpay-key`,
         {
           withCredentials: true, // important for sending cookies
         }
       );
 
       const { data } = await axios.post(
-        "https://tradzen-backend.onrender.com/api/payments/create-order",
+        `${API_BASE_URL}/api/payments/create-order`,
         { amount: Number(amount) }, // always convert to number
         { withCredentials: true }
       );
@@ -56,28 +46,29 @@ const Funds = ({ userName }) => {
         name: "TradZen",
         description: "Add Funds",
         order_id: order.id,
-        handler: async function (response) {
-          // console.log("Payment success", response);
-
+        handler: async function () {
           try {
             await axios.post(
-              "https://tradzen-backend.onrender.com/api/payments/update-funds",
+              `${API_BASE_URL}/api/payments/update-funds`,
               { amount: Number(amount) },
               {
                 withCredentials: true, //  This sends cookies with the request
               }
             );
 
-            window.location.reload(); //  Refresh to show updated funds
-          } catch (err) {
-            console.error("Error updating funds:", err);
-            alert("Payment succeeded but fund update failed.");
+            dispatch(fetchFunds());
+            setAmount("");
+          } catch (error) {
+            const message =
+              error.response?.data?.message ||
+              "Payment succeeded but fund update failed.";
+            alert(message);
           }
         },
 
         prefill: {
-          name: userName || "User", // fallback if userName is undefined
-          email: "your@email.com",
+          name: userName || user?.username || "User",
+          email: user?.email || "",
         },
         theme: {
           color: "#3399cc",
@@ -86,9 +77,11 @@ const Funds = ({ userName }) => {
 
       const razor = new window.Razorpay(options);
       razor.open();
-    } catch (err) {
-      console.error("Razorpay error:", err);
-      alert("Something went wrong during payment.");
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+          "Something went wrong during payment."
+      );
     }
   };
 
@@ -105,20 +98,31 @@ const Funds = ({ userName }) => {
 
     try {
       await axios.post(
-        "https://tradzen-backend.onrender.com/api/funds/withdraw",
+        `${API_BASE_URL}/api/funds/withdraw`,
         { amount: Number(amount) },
         { withCredentials: true }
       );
 
       alert("Funds withdrawn successfully!");
-      window.location.reload();
-    } catch (err) {
-      console.error("Withdraw error:", err);
-      alert("Failed to withdraw funds.");
+      dispatch(fetchFunds());
+      setAmount("");
+    } catch (error) {
+      alert(error.response?.data?.message || "Failed to withdraw funds.");
     }
   };
 
-  if (!funds) return <p>Loading fund data...</p>;
+  if (status.funds === "loading" || status.funds === "idle") {
+    return <p>Loading fund data...</p>;
+  }
+  if (status.funds === "failed") {
+    return (
+      <div role="alert">
+        <p>{errors.funds}</p>
+        <button onClick={() => dispatch(fetchFunds())}>Try again</button>
+      </div>
+    );
+  }
+  if (!funds) return <p>Fund data is unavailable.</p>;
 
   return (
     <div className="funds-container">
@@ -142,6 +146,10 @@ const Funds = ({ userName }) => {
 
       <div className="funds-card">
         <h2>Equity Funds Summary</h2>
+        <p>
+          Available margin is shown as 90% of deposits in this demo. Buy orders
+          are checked against available cash.
+        </p>
         <div className="funds-grid">
           <FundItem
             label="Available Margin"

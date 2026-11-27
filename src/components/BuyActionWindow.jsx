@@ -1,20 +1,22 @@
-import React, { useState, useContext } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import GeneralContext from "./GeneralContext";
+import { API_BASE_URL } from "../api";
+import { useDispatch } from "react-redux";
+import { refreshPortfolioData } from "../features/portfolio/portfolioSlice";
+import { closeTradeWindows } from "../features/trading/tradingSlice";
 import "./BuyActionWindow.css";
 
 const BuyActionWindow = ({ uid, stock }) => {
+  const dispatch = useDispatch();
   const [stockQuantity, setStockQuantity] = useState(1);
   // const [stockPrice, setStockPrice] = useState(stock.price);
   const [flashMsg, setFlashMsg] = useState("");
   const [flashType, setFlashType] = useState("success");
-  const { closeBuyWindow } = useContext(GeneralContext);
   const [isBuying, setIsBuying] = useState(false);
 
   const handleBuyClick = async () => {
     if (isBuying) return;
-    setIsBuying(true);
     const qty = Number(stockQuantity) || 0; // Treat empty as 0
 
     if (qty <= 0) {
@@ -30,11 +32,11 @@ const BuyActionWindow = ({ uid, stock }) => {
       return;
     }
 
-    // console.log("work");
+    setIsBuying(true);
 
     try {
       await axios.post(
-        "https://tradzen-backend.onrender.com/api/newOrder",
+        `${API_BASE_URL}/api/newOrder`,
         {
           name: uid,
           qty: qty,
@@ -46,21 +48,17 @@ const BuyActionWindow = ({ uid, stock }) => {
           withCredentials: true, // VERY IMPORTANT to send the cookie
         }
       );
-      console.log("work 2");
 
       setFlashType("success");
       setFlashMsg("Order placed successfully!");
-      window.dispatchEvent(new Event("holdingsUpdated")); // <-- Add this line
+      dispatch(refreshPortfolioData());
       setTimeout(() => {
-        closeBuyWindow();
-        setIsDisable(false);
+        dispatch(closeTradeWindows());
+        setIsBuying(false);
         setFlashMsg("");
       }, 1000);
     } catch (err) {
-      // setFlashType("error");
-      // setFlashMsg("Order failed. Please try again.");
-      // setTimeout(() => setFlashMsg(""), 2000);
-      setIsBuying(false)
+      setIsBuying(false);
       const errorMsg = err?.response?.data || "Order failed. Please try again.";
       setFlashType("error");
       setFlashMsg(errorMsg);
@@ -69,7 +67,7 @@ const BuyActionWindow = ({ uid, stock }) => {
   };
 
   const handleCancelClick = () => {
-    closeBuyWindow();
+    dispatch(closeTradeWindows());
   };
 
   return (
@@ -168,7 +166,7 @@ const BuyActionWindow = ({ uid, stock }) => {
       </div>
 
       <div className="buttons">
-        <span>Margin required ₹140.65</span>
+        <span>Order must fit within your available cash.</span>
         <div>
           <Link className="btn btn-blue" onClick={handleBuyClick}>
             {isBuying ? "Buying..." : "Buy"}

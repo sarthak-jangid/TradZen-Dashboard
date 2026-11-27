@@ -1,19 +1,21 @@
-import React, { useState, useContext } from "react";
-import GeneralContext from "./GeneralContext";
+import React, { useState } from "react";
 import "./BuyActionWindow.css"; // Reuse the same CSS
 import { Link } from "react-router-dom";
 import axios from "axios";
+import { API_BASE_URL } from "../api";
+import { useDispatch } from "react-redux";
+import { refreshPortfolioData } from "../features/portfolio/portfolioSlice";
+import { closeTradeWindows } from "../features/trading/tradingSlice";
 
 const SellActionWindow = ({ uid, stock }) => {
+  const dispatch = useDispatch();
   const [stockQuantity, setStockQuantity] = useState(1);
   const [flashMsg, setFlashMsg] = useState("");
   const [flashType, setFlashType] = useState("success");
-  const { closeSellWindow, triggerHoldingsUpdate } = useContext(GeneralContext);
   const [isSelling, setIsSelling] = useState(false);
 
   const handleSellClick = async () => {
     if (isSelling) return;
-    setIsSelling(true);
     const qty = Number(stockQuantity) || 0;
     if (!stock) {
       setFlashType("error");
@@ -27,10 +29,12 @@ const SellActionWindow = ({ uid, stock }) => {
       setTimeout(() => setFlashMsg(""), 2000);
       return;
     }
+    setIsSelling(true);
+
     try {
       // Your sell API call here
       const res = await axios.post(
-        "https://tradzen-backend.onrender.com/api/newOrder",
+        `${API_BASE_URL}/api/newOrder`,
         {
           name: uid,
           qty: qty,
@@ -44,12 +48,14 @@ const SellActionWindow = ({ uid, stock }) => {
       );
       setFlashType("success");
       setFlashMsg(res.data && "Stock sold successfully!");
+      dispatch(refreshPortfolioData());
       setTimeout(() => {
-        closeSellWindow();
-        triggerHoldingsUpdate();
+        dispatch(closeTradeWindows());
+        setIsSelling(false);
         setFlashMsg("");
       }, 1000);
     } catch (err) {
+      setIsSelling(false);
       // Show the error message from backend if available
       const errorMsg =
         err?.response?.data || "Sell order failed. Please try again.";
@@ -60,7 +66,7 @@ const SellActionWindow = ({ uid, stock }) => {
   };
 
   const handleCancelClick = () => {
-    closeSellWindow();
+    dispatch(closeTradeWindows());
   };
 
   return (
@@ -175,7 +181,6 @@ const SellActionWindow = ({ uid, stock }) => {
       </div>
 
       <div className="buttons">
-        <span>Margin required ₹140.65</span>
         <div>
           <Link to="" className="btn btn-blue" onClick={handleSellClick}>
             {isSelling ? "Selling..." : "Sell"}

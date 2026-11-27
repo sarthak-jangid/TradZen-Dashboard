@@ -115,3 +115,72 @@
 .logout:hover {
   background-color: #fce4e4;
 }
+
+.menu-toggle {
+  display: none;
+  width: 42px;
+  height: 38px;
+  padding: 8px;
+  border: 1px solid #d6dbe1;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  display: block;
+  height: 2px;
+  margin: 4px 0;
+  background: #444;
+}
+
+@media (max-width: 1100px) {
+  .menu-container {
+    order: -1;
+    flex-basis: 100%;
+    width: 100%;
+    height: 60px;
+    min-height: 60px;
+    padding: 0.5rem 1rem;
+    position: relative;
+    box-sizing: border-box;
+  }
+
+  .menu-left {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .logo {
+    margin-right: 0.75rem;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .menu-items {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.6rem 1rem 1rem;
+    background: #fff;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+    z-index: 101;
+  }
+
+  .menu-items.menu-items-open {
+    display: flex;
+  }
+
+  .menu-items li a {
+    display: block;
+    padding: 0.75rem;
+  }
+}

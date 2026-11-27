@@ -1,36 +1,26 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchFunds, fetchHoldings } from "../features/portfolio/portfolioSlice";
 import "./Summary.css";
 
 const Summary = ({ userName }) => {
-  const [allHoldings, setAllHoldings] = useState([]);
-  const [funds, setFunds] = useState(null);
-
-  const fetchHoldings = () => {
-    axios
-      .get("https://tradzen-backend.onrender.com/allHoldings", { withCredentials: true })
-      .then((res) => setAllHoldings(res.data.holdings));
-  };
-  const fetchFunds = async () => {
-    try {
-      const res = await axios.get("https://tradzen-backend.onrender.com/api/funds/my-funds", {
-        withCredentials: true, // important for sending cookies
-      });
-      setFunds(res.data.funds);
-    } catch (err) {
-      console.error("Error fetching funds:", err);
-    }
-  };
+  const dispatch = useDispatch();
+  const { holdings: allHoldings, funds, status, errors } = useSelector(
+    (state) => state.portfolio
+  );
 
   useEffect(() => {
-    fetchHoldings();
-    fetchFunds();
-    window.addEventListener("holdingsUpdated", fetchHoldings);
-    return () => window.removeEventListener("holdingsUpdated", fetchHoldings);
-  }, []);
+    dispatch(fetchHoldings());
+    dispatch(fetchFunds());
+  }, [dispatch]);
 
-  //  Prevent crash while funds are loading
-  if (!funds) return <p>Loading portfolio summary...</p>;
+  if (status.funds === "loading" || status.funds === "idle") {
+    return <p>Loading portfolio summary...</p>;
+  }
+  if (status.funds === "failed") {
+    return <p role="alert">{errors.funds}</p>;
+  }
+  if (!funds) return <p>Portfolio fund data is unavailable.</p>;
 
   // console.log(funds.availableMargin); // safe now
 

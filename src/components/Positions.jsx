@@ -1,16 +1,17 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchPositions } from "../features/portfolio/portfolioSlice";
 import "./Positions.css";
 
 const Positions = () => {
-  const [positions, setPositions] = useState([]);
+  const dispatch = useDispatch();
+  const { positions, status, errors } = useSelector(
+    (state) => state.portfolio
+  );
 
   useEffect(() => {
-    axios
-      .get("https://tradzen-backend.onrender.com/allPositions")
-      .then((res) => setPositions(res.data))
-      .catch((err) => console.error("Failed to fetch positions:", err));
-  }, []);
+    dispatch(fetchPositions());
+  }, [dispatch]);
 
   const calculatePnL = (stock) => {
     const pnl = (stock.price - stock.avg) * stock.qty;
@@ -27,6 +28,11 @@ const Positions = () => {
       <div className="positions-header">
         <h3 className="positions-title">Positions ({positions.length})</h3>
       </div>
+
+      {status.positions === "loading" && <p>Loading positions...</p>}
+      {status.positions === "failed" && (
+        <p role="alert">{errors.positions}</p>
+      )}
 
       <div className="positions-table-container">
         <table className="positions-table">

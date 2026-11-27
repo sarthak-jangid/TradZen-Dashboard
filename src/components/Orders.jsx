@@ -1,24 +1,23 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchOrders } from "../features/portfolio/portfolioSlice";
 import "./Orders.css"; // Ensure this CSS is imported
 
 const Orders = () => {
-  const [orders, setOrders] = useState([]);
+  const dispatch = useDispatch();
+  const { orders, status, errors } = useSelector((state) => state.portfolio);
 
   useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        const res = await axios.get("https://tradzen-backend.onrender.com/api/orders", {
-          withCredentials: true,
-        });
-        setOrders(res.data);
-      } catch (err) {
-        console.error("Error fetching orders", err);
-      }
-    };
+    dispatch(fetchOrders());
+  }, [dispatch]);
 
-    fetchOrders();
-  }, []);
+  if (status.orders === "loading" || status.orders === "idle") {
+    return <p>Loading orders...</p>;
+  }
+
+  if (status.orders === "failed") {
+    return <p role="alert">{errors.orders}</p>;
+  }
 
   if (orders.length === 0) {
     return (

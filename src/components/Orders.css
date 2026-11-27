@@ -89,3 +89,19 @@
   font-size: 1.1rem;
   color: #555;
 }
+
+@media (max-width: 600px) {
+  .orders-container {
+    padding: 1rem 0.5rem;
+  }
+
+  .orders-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .order-card {
+    min-width: 0;
+    padding: 1rem;
+  }
+}

@@ -1,16 +1,13 @@
-import { useState } from "react";
-import GeneralContext from "./GeneralContext";
+import { useDispatch } from "react-redux";
 import { watchlist } from "../data/data";
 import { Tooltip, Grow } from "@mui/material";
-import {
-  BarChartOutlined,
-  KeyboardArrowDown,
-  KeyboardArrowUp,
-  MoreHoriz,
-} from "@mui/icons-material";
-import { useContext } from "react";
+import BarChartOutlined from "@mui/icons-material/BarChartOutlined";
+import KeyboardArrowDown from "@mui/icons-material/KeyboardArrowDown";
+import KeyboardArrowUp from "@mui/icons-material/KeyboardArrowUp";
+import MoreHoriz from "@mui/icons-material/MoreHoriz";
 import { DoughnutChart } from "./DoughnutChart";
 import { useRef } from "react";
+import { openBuyWindow } from "../features/trading/tradingSlice";
 
 const labels = watchlist.map((h) => h["name"]);
 
@@ -70,18 +67,9 @@ const WatchList = () => {
   );
 };
 
-const WatchlistItems = ({ stock, idx, chartRef }) => {
-  const [showWishlistActions, setShowWishlistActions] = useState(true);
-
-  const handleMouseEnter = (e) => {
-    setShowWishlistActions(true);
-  };
-
-  const handleMouseLeave = (e) => {
-    setShowWishlistActions(false);
-  };
+const WatchlistItems = ({ stock, chartRef }) => {
   return (
-    <li onMouseLeave={handleMouseLeave} onMouseEnter={handleMouseEnter}>
+    <li>
       <div className="item">
         <p className={stock.isDown ? "down mt-3" : "up mt-3"}>{stock.name}</p>
         <div className="item-info">
@@ -93,22 +81,16 @@ const WatchlistItems = ({ stock, idx, chartRef }) => {
           <span className="price">{stock.price}</span>
         </div>
       </div>
-      {showWishlistActions && (
-        <WatchListActions uid={stock.name} stock={stock} chartRef={chartRef} />
-      )}
+      <WatchListActions uid={stock.name} stock={stock} chartRef={chartRef} />
     </li>
   );
 };
 
-const WatchListActions = ({ uid, stock, chartRef  }) => {
-  const generalContext = useContext(GeneralContext);
+const WatchListActions = ({ uid, stock, chartRef }) => {
+  const dispatch = useDispatch();
 
   const handleBuyClick = () => {
-    generalContext.openBuyWindow(uid, stock);
-  };
-
-  const handleSellClick = () => {
-    generalContext.openSellWindow(uid, stock);
+    dispatch(openBuyWindow({ uid, stock }));
   };
 
   const handleAnalyticsClick = () => {

@@ -95,3 +95,40 @@
 .loss {
   color: crimson;
 }
+
+@media (max-width: 700px) {
+  .holdings-wrapper {
+    padding: 1rem;
+  }
+
+  .holdings-header {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .holdings-table {
+    min-width: 760px;
+  }
+
+  .holdings-table th,
+  .holdings-table td {
+    padding: 9px 8px;
+    font-size: 0.85rem;
+  }
+
+  .sell-btn {
+    opacity: 1 !important;
+  }
+
+  .summary-cards {
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .card {
+    flex: 1 1 140px;
+    width: auto;
+    padding: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+}

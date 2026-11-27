@@ -1,24 +1,9 @@
-import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import Dashboard from "./Dashboard";
 import TopBar from "./TopBar";
-import axios from "axios";
 
 const Home = () => {
-  const [userName, setUserName] = useState(null);
-  // Function to fetch holdings
-  const fetchHoldings = () => {
-    axios
-      .get("https://tradzen-backend.onrender.com/allHoldings", {
-        withCredentials: true,
-      })
-      .then((res) => {
-        setUserName(res.data.name);
-      });
-  };
-
-  useEffect(() => {
-    fetchHoldings(); // Initial fetch
-  }, []);
+  const userName = useSelector((state) => state.auth.user?.username);
 
   return (
     <>
