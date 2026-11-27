@@ -40,9 +40,7 @@ const BuyActionWindow = ({ uid, stock }) => {
         {
           name: uid,
           qty: qty,
-          price: stock.price,
           mode: "BUY",
-          stock: stock,
         },
         {
           withCredentials: true, // VERY IMPORTANT to send the cookie

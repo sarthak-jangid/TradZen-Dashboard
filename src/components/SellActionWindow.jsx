@@ -38,9 +38,7 @@ const SellActionWindow = ({ uid, stock }) => {
         {
           name: uid,
           qty: qty,
-          price: stock.price,
           mode: "SELL",
-          stock: stock,
         },
         {
           withCredentials: true,
